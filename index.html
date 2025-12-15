@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US History Timeline</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX compilation in browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        /* Hide scrollbar for cleaner look if needed */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-white">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- Icons (Inline SVGs to ensure standalone functionality without external dependencies) ---
+        const IconBase = ({ children, size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {children}
+            </svg>
+        );
+
+        const Anchor = (props) => <IconBase {...props}><circle cx="12" cy="5" r="3"/><line x1="12" x2="12" y1="22" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></IconBase>;
+        const Flag = (props) => <IconBase {...props}><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></IconBase>;
+        const DollarSign = (props) => <IconBase {...props}><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></IconBase>;
+        const MapIcon = (props) => <IconBase {...props}><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></IconBase>;
+        const Skull = (props) => <IconBase {...props}><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M8 20v2h8v-2"/><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/></IconBase>;
+        const Users = (props) => <IconBase {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></IconBase>;
+        const FileText = (props) => <IconBase {...props}><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></IconBase>;
+        const Briefcase = (props) => <IconBase {...props}><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></IconBase>;
+        const BookOpen = (props) => <IconBase {...props}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></IconBase>;
+        const Scale = (props) => <IconBase {...props}><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></IconBase>;
+        const Shield = (props) => <IconBase {...props}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></IconBase>;
+        const Globe = (props) => <IconBase {...props}><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></IconBase>;
+        const Hammer = (props) => <IconBase {...props}><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25V7.86c0-.55.45-1 .99-1.06L21 6.7a8.6 8.6 0 0 0-7.71-3.71c-4.48 0-8.12 3.4-8.52 7.82L4.72 11h.04c.85 0 1.65.33 2.25.93l6.77 6.77c.6.6 1.4.93 2.25.93h.34c4.42-.4 7.82-4.04 7.82-8.52 0-2.83-1.32-5.36-3.41-6.94"/><path d="M12 9 8.7 5.7"/></IconBase>;
+        const Scroll = (props) => <IconBase {...props}><path d="M8 2h2v20H8z"/><path d="M12 2h2v20h-2z"/><path d="M16 2h2v20h-2z"/><path d="M20 2h2v20h-2z"/><path d="M4 2h2v20H4z"/></IconBase>;
+        const ChevronRight = (props) => <IconBase {...props}><path d="m9 18 6-6-6-6"/></IconBase>;
+        const ChevronLeft = (props) => <IconBase {...props}><path d="m15 18-6-6 6-6"/></IconBase>;
+        const Menu = (props) => <IconBase {...props}><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></IconBase>;
+        const X = (props) => <IconBase {...props}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></IconBase>;
+
+        // --- Main Application ---
+        const TimelineApp = () => {
+            const [activeEraIndex, setActiveEraIndex] = React.useState(0);
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+
+            // Color Palette Constants
+            const colors = {
+                yellowPrimary: '#FFE600',
+                yellowGradientStart: '#FFF56D',
+                yellowGradientEnd: '#FEEB00',
+                black: '#000000',
+                white: '#FFFFFF',
+                blue: '#0094FF',
+                purple: '#7E2EEF',
+                pink: '#FF2D7A',
+                green: '#8DDE00'
+            };
+
+            const eras = [
+                {
+                id: 1,
+                title: "Displacement & First Footholds",
+                years: "1517–1620",
+                theme: "Europe’s chaos pushes people out; the New World offers a hard landing.",
+                accent: colors.blue,
+                events: [
+                    { year: "1517", title: "The Protestant Reformation", icon: <BookOpen />, significance: "Religious unity in Europe shatters. This spiritual civil war becomes the primary engine driving refugees across the Atlantic for the next century." },
+                    { year: "1565", title: "St. Augustine (Spanish)", icon: <MapIcon />, significance: "The first permanent European footprint. It establishes Spain as the dominant power in the South, forcing later English and French settlers to look North." },
+                    { year: "1607", title: "Jamestown (English)", icon: <DollarSign />, significance: "The birth of American capitalism. Unlike later religious pilgrims, these settlers came for profit, establishing a culture of economic individualism and high-risk enterprise." },
+                    { year: "1608", title: "Quebec City (French)", icon: <Flag />, significance: "France claims the North. This creates a \"pincer\" effect—English colonies would eventually be trapped between French Canada to the North and Spanish Florida to the South." },
+                    { year: "1618", title: "The Thirty Years’ War", range: "1618–1648", icon: <Skull />, significance: "The deadliest European religious war. The violence made the dangerous voyage to America seem safer than staying in Europe for groups like the Huguenots and Jews." },
+                    { year: "1619", title: "The Beginning of Slavery", icon: <Users />, significance: "The arrival of \"20 and odd\" Africans in Virginia marks the shift from indentured servitude to racialized chattel slavery. This decision laid the economic groundwork for the South and the political fault lines for the Civil War." },
+                    { year: "1620", title: "Plymouth (Pilgrims)", icon: <Anchor />, significance: "The birth of self-rule. By signing the Mayflower Compact before landing, they established the radical idea that government derives its authority from the consent of the governed." }
+                ]
+                },
+                {
+                id: 2,
+                title: "Expansion & Diversity",
+                years: "1624–1657",
+                theme: "The colonies become a patchwork of different cultures, religions, and economies.",
+                accent: colors.purple,
+                events: [
+                    { year: "1624", title: "New Amsterdam (Dutch)", icon: <Briefcase />, significance: "New York begins as a corporate outpost. Focused purely on the fur trade rather than religion, it establishes the Hudson Valley as the commercial heart of the future nation." },
+                    { year: "1630", title: "Boston (Puritans)", icon: <BookOpen />, significance: "The \"City on a Hill.\" The Puritans didn't just want a colony; they wanted a theocracy. Their strict work ethic and focus on education deeply influenced American culture." },
+                    { year: "1634", title: "Maryland (English Catholics)", icon: <Scale />, significance: "A test for tolerance. Founded as a refuge for Catholics in a Protestant empire, Maryland proved that different Christian sects could coexist (mostly) peacefully." },
+                    { year: "1642", title: "The English Civil War", icon: <Shield />, significance: "\"Benign Neglect.\" While England fought itself, the colonies got a taste of independence. They ran their own affairs for a decade, creating a habit of self-governance." },
+                    { year: "1654", title: "Dutch Absorb New Sweden", icon: <Globe />, significance: "The Melting Pot begins. The Dutch conquered the Swedes but let them keep their culture. This set a precedent: conquest in America didn't mean assimilation; it meant integration." },
+                    { year: "1657", title: "The Flushing Remonstrance", icon: <FileText />, significance: "A precursor to the Bill of Rights. Ordinary citizens petitioned the government for religious freedom for all, distinct from the state-approved religion." }
+                ]
+                },
+                {
+                id: 3,
+                title: "Consolidation & Revolution",
+                years: "1664–1765",
+                theme: "Britain takes control, but the colonists outgrow the Empire.",
+                accent: colors.pink,
+                events: [
+                    { year: "1664", title: "English Capture New Netherland", icon: <MapIcon />, significance: "The map unifies. By taking New York, England closed the gap in its coastline. They now controlled a continuous strip from Maine to the Carolinas." },
+                    { year: "1701", title: "Detroit (French)", icon: <Flag />, significance: "The French block the West. Fort Detroit was a \"Do Not Enter\" sign for British settlers wanting to move inland, increasing tension between the two empires." },
+                    { year: "1740", title: "King George’s War", icon: <Shield />, significance: "Global conflict becomes local. New Englanders fought and died for British quarrels, realizing their safety was tied to European politics they couldn't control." },
+                    { year: "1754", title: "The French and Indian War", range: "1754–1763", icon: <Hammer />, significance: "The winner takes all. Britain kicked France out of North America. The colonists felt proud to be British, but also powerful—they had helped win a continent." },
+                    { year: "1765", title: "The Stamp Act", icon: <Scroll />, significance: "The divorce begins. Britain tried to pay for the war by taxing the colonists. The colonists realized they were being treated as second-class subjects." }
+                ]
+                },
+                {
+                id: 4,
+                title: "Wrap Up: The DNA of the US",
+                years: "Review",
+                theme: "The defining principles and structure of the new nation.",
+                accent: colors.green,
+                type: "summary",
+                content: {
+                    principles: [
+                    { title: "Religious Freedom", text: "From the Pilgrims to the Flushing Remonstrance, the colonies were built by people refusing to bow to state religion." },
+                    { title: "Self-Governance", text: "The Mayflower Compact and the English Civil War era taught colonists they could run their own lives better than a distant King." },
+                    { title: "Economic Ambition", text: "Jamestown and New Amsterdam proved that America was a land where risk-taking led to upward mobility." }
+                    ],
+                    structure: [
+                    { title: "Geographic Unity", text: "A continuous Atlantic coastline under one language and law." },
+                    { title: "A Mixed Society", text: "A unique blend of British, Dutch, German, African, and Swedish influences—unlike the homogenous nations of Europe." },
+                    { title: "Citizens, Not Subjects", text: "By 1765, the unique American identity had formed. They were no longer just transplanted Europeans." }
+                    ]
+                }
+                }
+            ];
+
+            const activeEra = eras[activeEraIndex];
+
+            const handleNext = () => {
+                if (activeEraIndex < eras.length - 1) setActiveEraIndex(activeEraIndex + 1);
+            };
+
+            const handlePrev = () => {
+                if (activeEraIndex > 0) setActiveEraIndex(activeEraIndex - 1);
+            };
+
+            return (
+                <div className="min-h-screen bg-white font-sans text-slate-900 selection:bg-[#FFE600] selection:text-black">
+                
+                {/* Navigation Header */}
+                <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm">
+                    <div className="max-w-5xl mx-auto px-4 py-4">
+                    <div className="flex justify-between items-center md:hidden mb-4">
+                        <h1 className="font-bold text-lg uppercase tracking-wider">US History Timeline</h1>
+                        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+                            {isMobileMenuOpen ? <X /> : <Menu />}
+                        </button>
+                    </div>
+
+                    <div className={`md:flex justify-between items-center ${isMobileMenuOpen ? 'block' : 'hidden md:flex'}`}>
+                        {eras.map((era, index) => (
+                        <button
+                            key={era.id}
+                            onClick={() => {
+                            setActiveEraIndex(index);
+                            setIsMobileMenuOpen(false);
+                            }}
+                            className={`flex flex-col items-center group transition-all duration-300 w-full md:w-auto mb-4 md:mb-0 ${
+                            activeEraIndex === index ? 'opacity-100 scale-105' : 'opacity-50 hover:opacity-80'
+                            }`}
+                        >
+                            <div 
+                            className={`w-4 h-4 rounded-full mb-2 border-2 transition-colors duration-300`}
+                            style={{
+                                backgroundColor: activeEraIndex === index ? colors.yellowPrimary : 'transparent',
+                                borderColor: activeEraIndex === index ? colors.black : '#e2e8f0'
+                            }}
+                            />
+                            <span className="text-xs font-bold uppercase tracking-widest text-center hidden md:block">{era.years}</span>
+                            <span className="text-[10px] md:text-xs font-medium text-center text-gray-500 hidden md:block max-w-[100px] truncate">{era.title}</span>
+                            
+                            {/* Mobile Only Label */}
+                            <span className={`text-sm font-medium md:hidden ${activeEraIndex === index ? 'font-bold' : ''}`}>
+                                {era.years} - {era.title}
+                            </span>
+                        </button>
+                        ))}
+                    </div>
+                    
+                    {/* Progress Bar (Visual Connector) */}
+                    <div className="hidden md:block absolute top-[27px] left-0 w-full h-[2px] bg-gray-100 -z-10" />
+                    </div>
+                </header>
+
+                <main className="max-w-4xl mx-auto px-4 py-8 md:py-12">
+                    
+                    {/* Era Header */}
+                    <div className="mb-12 text-center">
+                        <span 
+                        className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-white mb-4"
+                        style={{ backgroundColor: activeEra.accent }}
+                        >
+                        {activeEra.years}
+                        </span>
+                        <h1 className="text-4xl md:text-5xl font-extrabold mb-4 text-black tracking-tight leading-tight">
+                        {activeEra.title}
+                        </h1>
+                        <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                        {activeEra.theme}
+                        </p>
+                    </div>
+
+                    {/* Content Rendering */}
+                    {activeEra.type === 'summary' ? (
+                    <div className="animate-fade-in-up">
+                        <div className="grid md:grid-cols-2 gap-8">
+                            <div className="bg-white rounded-3xl p-8 shadow-xl border border-gray-100 relative overflow-hidden">
+                                <div className="absolute top-0 left-0 w-full h-2 bg-[#FFE600]"></div>
+                                <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                                    <Flag className="w-6 h-6 text-[#FFE600] fill-black" /> Defining Principles
+                                </h2>
+                                <div className="space-y-6">
+                                    {activeEra.content.principles.map((item, idx) => (
+                                        <div key={idx} className="bg-gray-50 p-4 rounded-xl">
+                                            <h3 className="font-bold text-lg mb-1">{item.title}</h3>
+                                            <p className="text-gray-600 leading-relaxed">{item.text}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white rounded-3xl p-8 shadow-xl border border-gray-100 relative overflow-hidden">
+                                <div className="absolute top-0 left-0 w-full h-2 bg-black"></div>
+                                <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                                    <MapIcon className="w-6 h-6 text-[#FFE600] fill-black" /> The Structure
+                                </h2>
+                                <div className="space-y-6">
+                                    {activeEra.content.structure.map((item, idx) => (
+                                        <div key={idx} className="bg-gray-50 p-4 rounded-xl">
+                                            <h3 className="font-bold text-lg mb-1">{item.title}</h3>
+                                            <p className="text-gray-600 leading-relaxed">{item.text}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="mt-12 bg-black text-white rounded-3xl p-8 text-center shadow-2xl relative overflow-hidden">
+                            <div className="absolute top-[-50%] left-[-10%] w-[300px] h-[300px] rounded-full bg-[#FFE600] opacity-10 blur-3xl"></div>
+                            <h3 className="text-2xl font-bold mb-4 relative z-10">You have completed the timeline.</h3>
+                            <p className="text-gray-300 mb-8 max-w-xl mx-auto relative z-10">The DNA of the United States was formed not in 1776, but in the century and a half of struggle, diversity, and consolidation that preceded it.</p>
+                            <button 
+                            onClick={() => setActiveEraIndex(0)}
+                            className="bg-[#FFE600] text-black font-bold py-3 px-8 rounded-lg hover:bg-white transition-colors relative z-10"
+                            >
+                            RESTART TIMELINE
+                            </button>
+                        </div>
+                    </div>
+                    ) : (
+                    <div className="space-y-8 relative">
+                        {/* Vertical Line for Desktop */}
+                        <div className="absolute left-[27px] md:left-1/2 top-0 bottom-0 w-0.5 bg-gray-100 -z-10 hidden md:block" />
+                        
+                        {activeEra.events.map((event, index) => (
+                        <div 
+                            key={index} 
+                            className={`flex flex-col md:flex-row gap-6 md:gap-0 items-start md:items-center group animate-fade-in-up`}
+                            style={{ animationDelay: `${index * 100}ms` }}
+                        >
+                            {/* Year Bubble (Left or Center) */}
+                            <div className={`md:w-1/2 flex md:justify-end md:pr-12 ${index % 2 !== 0 ? 'md:order-last md:justify-start md:pl-12 md:pr-0' : ''}`}>
+                                <div className="flex items-center gap-4">
+                                    <span className={`text-2xl md:text-4xl font-black text-gray-200 group-hover:text-black transition-colors duration-300`}>
+                                        {event.range || event.year}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Center Icon Node (Desktop) */}
+                            <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 w-14 h-14 bg-white border-4 border-gray-100 rounded-full items-center justify-center shadow-sm z-10 group-hover:border-[#FFE600] group-hover:scale-110 transition-all duration-300">
+                                <div className="text-gray-400 group-hover:text-black transition-colors">
+                                    {React.cloneElement(event.icon, { size: 24 })}
+                                </div>
+                            </div>
+
+                            {/* Content Card */}
+                            <div className={`w-full md:w-1/2 md:pl-12 ${index % 2 !== 0 ? 'md:order-first md:pl-0 md:pr-12' : ''}`}>
+                            <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-50 hover:shadow-xl transition-shadow duration-300 relative overflow-hidden group-card">
+                                {/* Mobile Icon Header */}
+                                <div className="flex items-center gap-3 md:hidden mb-3 text-gray-400">
+                                    {React.cloneElement(event.icon, { size: 20 })}
+                                    <span className="font-bold text-sm uppercase text-gray-400">{event.range || event.year}</span>
+                                </div>
+
+                                <h3 className="text-xl font-bold mb-2 text-black">{event.title}</h3>
+                                
+                                {/* Significance Block */}
+                                <div className="mt-4 p-4 rounded-lg bg-gradient-to-r from-[#FFF56D] to-[#FEEB00] bg-opacity-30 relative">
+                                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#FFE600]"></div>
+                                    <p className="text-xs font-bold uppercase tracking-wider mb-1 opacity-70">Significance</p>
+                                    <p className="text-sm md:text-base font-medium leading-relaxed text-slate-900">
+                                    {event.significance}
+                                    </p>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+                        ))}
+                    </div>
+                    )}
+                </main>
+
+                {/* Footer Controls */}
+                <footer className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 p-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-40">
+                    <div className="max-w-4xl mx-auto flex justify-between items-center">
+                        <button 
+                            onClick={handlePrev}
+                            disabled={activeEraIndex === 0}
+                            className={`flex items-center gap-2 px-6 py-3 rounded-lg font-bold transition-all ${
+                                activeEraIndex === 0 
+                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
+                                : 'bg-black text-white hover:bg-gray-800'
+                            }`}
+                        >
+                            <ChevronLeft size={20} />
+                            <span className="hidden sm:inline">PREVIOUS ERA</span>
+                        </button>
+
+                        <span className="font-bold text-sm uppercase tracking-widest text-gray-400">
+                            {activeEraIndex + 1} / {eras.length}
+                        </span>
+
+                        <button 
+                            onClick={handleNext}
+                            disabled={activeEraIndex === eras.length - 1}
+                            className={`flex items-center gap-2 px-6 py-3 rounded-lg font-bold transition-all ${
+                                activeEraIndex === eras.length - 1
+                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
+                                : 'bg-[#FFE600] text-black hover:bg-[#FEEB00] hover:shadow-md'
+                            }`}
+                        >
+                            <span className="hidden sm:inline">NEXT ERA</span>
+                            <ChevronRight size={20} />
+                        </button>
+                    </div>
+                </footer>
+
+                {/* Padding for footer */}
+                <div className="h-24"></div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<TimelineApp />);
+    </script>
+</body>
+</html>
